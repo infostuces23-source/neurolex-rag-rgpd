@@ -7,16 +7,15 @@
  
 import json
 from pathlib import Path
- 
 import numpy as np
- 
+
 DOSSIER_PROCESSED = Path("data/processed")
 FICHIER_CHUNKS = Path("data/chunks.json")
 FICHIER_VECTEURS = Path("data/embeddings.npy")
- 
-TAILLE = 500           #la taille d'un passage en caractères
-CHEVAUCHEMENT = 100    #le nombre de caractères repris du passage précédent (fin de chaque passage est le début du passage suivant)
-MODELE = "intfloat/multilingual-e5-small"   #le modele d'embedding multilingue 
+
+TAILLE = 500  #la taille d'un passage en caractères
+CHEVAUCHEMENT = 100 #le nombre de caractères repris du passage précédent (fin de chaque passage est le début du passage suivant)
+MODELE = "intfloat/multilingual-e5-small"  #le modele d'embedding multilingue 
  
  
 #1) le découpage (chunking) :

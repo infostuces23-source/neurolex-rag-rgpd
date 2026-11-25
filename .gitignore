@@ -1,3 +1,4 @@
 #liste des trucs que GTI doit ignorer l'environnement virtuel : 
 .venv/ 
 __pycache__/
+data/chroma/
