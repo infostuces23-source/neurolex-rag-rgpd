@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import chromadb
 import numpy as np
+import httpx
+from pydantic import BaseModel
 from fastapi import FastAPI
 from chunk_embed import vectoriser  #pour réutiliser la fonction de l'etape 3
 
@@ -14,6 +16,11 @@ FICHIER_CHUNKS = Path("data/chunks.json")
 FICHIER_VECTEURS = Path("data/embeddings.npy")
 DOSSIER_BASE = "data/chroma"  #la base est enregistrée ici sur mon disque
 NOM_COLLECTION = "rgpd"
+
+#les reglages de ollama :
+OLLAMA = "http://localhost:11434/api/chat" #l'adresse de ollama sur mon ordinateur
+LLM = "qwen2.5:3b"
+MIN_SCORE = 0.78 #en dessous aucun passage n'est assez proche, on répond direct par (je ne sais pas) sans appeler mistral 
 
 #1) la base vectorielle :
 client = chromadb.PersistentClient(path=DOSSIER_BASE)
@@ -75,3 +82,48 @@ def rechercher(question, k=5):
 def search(question: str, k: int = 5):
     """Recherche sémantique : les passages les plus proches de la question."""
     return {"question": question, "passages": rechercher(question, k)}
+
+
+ #3) RAG (recherche dans les fiches + réponse unique rédigée par Mistral) pour l'etape 5 :
+
+CONSIGNE = ("Tu es un assistant spécialisé dans le RGPD. "
+            "Réponds en français, en 2 à 4 phrases, en utilisant UNIQUEMENT le contexte fourni. "
+            "Si la réponse n'est pas dans le contexte, réponds exactement : "
+            "« Je ne sais pas d'après les documents. » "
+            "Cite les passages utilisés entre crochets, par exemple [2].")
+ 
+ 
+class Question(BaseModel):
+    """Ce que l'interface envoie à /chat : la question et le nombre de passages voulus."""
+    question: str
+    k: int = 4
+ 
+ 
+def construire_prompt(question, passages):
+    """Assemble le message pour Mistral : les passages numérotés, puis la question."""
+    contexte = "\n\n".join(
+        f"[{i}] ({p['source']}{', page ' + str(p['page']) if p['page'] else ''})\n{p['texte']}"
+        for i, p in enumerate(passages, 1))
+    return f"Contexte :\n{contexte}\n\nQuestion : {question}"
+ 
+ 
+@app.post("/chat")
+def chat(q: Question):
+    """Le chatbot : cherche les passages proches, puis demande à Mistral de rédiger la réponse."""
+    passages = [p for p in rechercher(q.question, q.k) if p["score"] >= MIN_SCORE]
+    if not passages:
+        return {"question": q.question, "reponse": "Je ne sais pas d'après les documents.",
+                "sources": []}
+ 
+    r = httpx.post(OLLAMA, timeout=300, json={
+        "model": LLM,
+        "stream": False, #on attend la réponse complète
+        "options": {"temperature": 0}, #0 = réponses stables sans inventer
+        "messages": [{"role": "system", "content": CONSIGNE},
+                     {"role": "user", "content": construire_prompt(q.question, passages)}],
+    })
+    r.raise_for_status()
+    reponse = r.json()["message"]["content"]
+    if "Je ne sais pas" in reponse:  #pas de réponse dans les documents et donc on n'affiche pas de sources
+        passages = [] #on n'affiche pas de sources
+    return {"question": q.question, "reponse": reponse, "sources": passages}
