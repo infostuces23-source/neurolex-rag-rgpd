@@ -1,4 +1,4 @@
-#Le script pour lire les documents du corpus et pour en extraire un texte propre
+#Le script pour lire les documents du corpus et pour en extraire un texte propre :
 
 #les entrées sont  : les fichiers de data/raw donc (PDF, HTML, DOCX et TXT)
 #les sorties sont  : un fichier JSON par document dans data/processed
