@@ -9,20 +9,42 @@ import streamlit as st
 
 API_CHAT = "http://127.0.0.1:8000/chat"   
 
-#1) l'en-tete de ma page :
+#1) l'en-tete de la page :
 st.set_page_config(page_title="Assistant RGPD", page_icon="📚")
 st.title("📚 Assistant RGPD")
 st.caption("Assistant RGPD : je réponds uniquement à partir de 20 documents officiels, "
            "et je cite mes sources.")
 
-#le réglage dans la barre de gauche pour dire à l'ia combien de fiches il faut utiliser :
+#ici je pourrais faire le choix entre le mode chat et le mode analyse :
+mode = st.sidebar.radio("Mode", ["💬 Chat", "📊 Analyse du corpus"])
+
+if mode == "📊 Analyse du corpus":
+    from analyse import (charger_documents, charger_passages,
+                         graphique_formats, graphique_mots, graphique_tailles)
+    documents = charger_documents()
+    passages = charger_passages()
+
+    # 3 chiffres clés en haut de la page :
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Documents", len(documents))
+    col2.metric("Passages indexés", len(passages))
+    col3.metric("Taille moyenne d'un passage", f"{int(passages['taille'].mean())} car.")
+
+    # 3 graphiques interactifs :
+    st.plotly_chart(graphique_formats(documents), use_container_width=True)
+    st.plotly_chart(graphique_mots(documents), use_container_width=True)
+    st.plotly_chart(graphique_tailles(passages), use_container_width=True)
+    st.stop()   #je m'arrete ici et le chat ne s'affiche pas en mode analyse
+
+#reglage dans la barre de gauche pour dire à l'ai combien de fiches on lui donne :
 k = st.sidebar.slider("Nombre de passages utilisés (K)", min_value=1, max_value=8, value=4)
 
 #2) la mémoire de la conversation :
 
-#j'utilise session_state pour garder la discussion effacée par streamlit à chaque nvlle dsc :
+#streamlit relance tout le fichier à chaque action du coup je doit garder la discussion dans un fichier sinon je perd tout à chaque question : 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+
 
 def afficher_sources(sources):
     """Affiche, sous une réponse, un bloc dépliable avec les sources utilisées."""
@@ -45,12 +67,12 @@ for message in st.session_state.messages:
 question = st.chat_input("Posez votre question sur le RGPD…")
 
 if question:
-    #j'affiche la question que je pose et je la garde en mémoire :
+    #j'affiche la question de l'utilisateur et on la garde en mémoire :
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user"):
         st.markdown(question)
 
-    #je demande la réponse à l'api :
+    #je demande la réponse a l'API :
     with st.chat_message("assistant"):
         with st.spinner("Je cherche dans les documents…"):
             try:
