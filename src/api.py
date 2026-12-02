@@ -32,16 +32,16 @@ def ouvrir_collection():
 
 
 #2) l'API :
-app = FastAPI(title="NeuroLex RAG", description="Assistant RGPD — recherche dans le corpus")
+app = FastAPI(title="Assistant RGPD", description="Commencez votre recherche !")
 
 
 @app.post("/index")
 def indexer():
-    """Range les passages et leurs vecteurs (créés à l'étape 3) dans la base Chroma."""
+    """Pour ranger les passages et leurs vecteurs dans la base Chroma"""
     chunks = json.loads(FICHIER_CHUNKS.read_text(encoding="utf-8"))
     vecteurs = np.load(FICHIER_VECTEURS)
 
-    #on vide la base avant de la remplir pour ne pas avoir les passages en double
+    #on vide la base avant de la remplir pour ne pas avoir les passages en double :
     try:
         client.delete_collection(NOM_COLLECTION)
     except Exception:
