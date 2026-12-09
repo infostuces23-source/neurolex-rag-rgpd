@@ -2,3 +2,6 @@
 .venv/ 
 __pycache__/
 data/chroma/
+data/conversations/
+#le dossier cree par pytest a l'etape 8 :
+.pytest_cache/

@@ -22,7 +22,7 @@ DOSSIER_SORTIE = Path("data/processed")
 def clean(texte):
     """Nettoie un texte extrait : césures, espaces en trop, lignes vides."""
     texte = texte.replace("\xa0", " ")                       #les espaces insécables seront des espaces normaux
-    texte = re.sub(r"(\w)-\n(\w)", r"\1\2", texte)           #pour recoller les mots coupés en fin de ligne par exemple (pho-\ntovoltaïque) seront : photovoltaïque
+    texte = re.sub(r"(\w)-\n(\w)", r"\1\2", texte)           #pour recoller les mots coupés en fin de ligne par exemple (pho-\ntovoltaique) seront : photovoltaique
     texte = re.sub(r"[ \t]+", " ", texte)                    #plusieurs espaces seront un seul espace
     texte = re.sub(r" *\n *", "\n", texte)                   #on enlève les espaces en début et fin de ligne
     texte = re.sub(r"\n{3,}", "\n\n", texte)                 #on enlève les lignes vides
@@ -64,8 +64,16 @@ def lire_html(chemin):
         balise.decompose()
     contenu = soup.find("main") or soup.body or soup   #lire le contenu principal de la page
     texte = contenu.get_text("\n")
-    #sur le site de la CNIL, tout ce qui suit cette phrase est une liste d'autres articles : 
-    texte = texte.split("Ceci peut également vous intéresser")[0]
+    #étape 8 (nettoyage) : sur Service-public, le vrai contenu commence à « Vérifié le … »
+    #avant cette phrase il y a seulement le bloc « ajouter aux favoris / abonnement » :
+    debut = texte.find("Vérifié le")
+    if 0 <= debut < 2000:
+        texte = texte[debut:]
+    #tout ce qui suit ces phrases n'est plus l'article (liste d'autres articles sur la CNIL,
+    #formulaire d'avis sur Service-public, listes de liens « Document reference / Texte reference ») :
+    for fin in ["Ceci peut également vous intéresser", "Cette page vous a-t-elle été utile",
+                "Document reference", "Texte reference"]:
+        texte = texte.split(fin)[0]
     lignes = [l for l in texte.split("\n") if l.strip() not in LIGNES_PARASITES]
     return [{"page": None, "texte": "\n".join(lignes)}]
  
@@ -115,4 +123,3 @@ def main():
  
 if __name__ == "__main__":
     main()
- 

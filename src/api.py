@@ -1,4 +1,4 @@
-#le script pour labase vectorielle (Chroma) et pour l'API REST (FastAPI) :
+#le script pour labase vectorielle (chroma) et pour l'API REST (FastAPI) :
 
 #le lancement est depuis le dossier projet-rgpd avec la commande : uvicorn api:app --app-dir src --reload
 #puis ouvrir dans le navigateur : http://127.0.0.1:8000/docs
@@ -20,7 +20,7 @@ NOM_COLLECTION = "rgpd"
 #les reglages de ollama :
 OLLAMA = "http://localhost:11434/api/chat" #l'adresse de ollama sur mon ordinateur
 LLM = "qwen2.5:3b"
-MIN_SCORE = 0.78 #en dessous aucun passage n'est assez proche, on répond direct par (je ne sais pas) sans appeler mistral 
+MIN_SCORE = 0.78 #en dessous aucun passage n'est assez proche, on répond direct par (je ne sais pas) sans appeler Qwen 
 
 #1) la base vectorielle :
 client = chromadb.PersistentClient(path=DOSSIER_BASE)
@@ -84,11 +84,14 @@ def search(question: str, k: int = 5):
     return {"question": question, "passages": rechercher(question, k)}
 
 
- #3) RAG (recherche dans les fiches + réponse unique rédigée par Mistral) pour l'etape 5 :
+ #3) RAG (recherche dans les fiches + réponse unique rédigée par Qwen) pour l'etape 5 :
 
 CONSIGNE = ("Tu es un assistant spécialisé dans le RGPD. "
             "Réponds en français, en 2 à 4 phrases, en utilisant UNIQUEMENT le contexte fourni. "
-            "Si la réponse n'est pas dans le contexte, réponds exactement : "
+            "Le contexte peut utiliser d'autres mots que la question "
+            "(par exemple « effacement » pour « suppression ») : si un passage répond à la question, "
+            "même avec d'autres mots, utilise-le. "
+            "Si vraiment aucun passage ne répond, réponds exactement : "
             "« Je ne sais pas d'après les documents. » "
             "Cite les passages utilisés entre crochets, par exemple [2].")
  
@@ -96,11 +99,11 @@ CONSIGNE = ("Tu es un assistant spécialisé dans le RGPD. "
 class Question(BaseModel):
     """Ce que l'interface envoie à /chat : la question et le nombre de passages voulus."""
     question: str
-    k: int = 4
+    k: int = 6   #étape 8 : 6 passages au lieu de 4, bon compromis entre qualité de la réponse et rapidité
  
  
 def construire_prompt(question, passages):
-    """Assemble le message pour Mistral : les passages numérotés, puis la question."""
+    """Assemble le message pour Qwen : les passages numérotés, puis la question."""
     contexte = "\n\n".join(
         f"[{i}] ({p['source']}{', page ' + str(p['page']) if p['page'] else ''})\n{p['texte']}"
         for i, p in enumerate(passages, 1))
@@ -109,7 +112,7 @@ def construire_prompt(question, passages):
  
 @app.post("/chat")
 def chat(q: Question):
-    """Le chatbot : cherche les passages proches, puis demande à Mistral de rédiger la réponse."""
+    """Le chatbot : cherche les passages proches, puis demande à Qwen de rédiger la réponse."""
     passages = [p for p in rechercher(q.question, q.k) if p["score"] >= MIN_SCORE]
     if not passages:
         return {"question": q.question, "reponse": "Je ne sais pas d'après les documents.",

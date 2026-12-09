@@ -1,0 +1,12 @@
+#Thème du chatbot :
+
+[theme]
+base = "light"
+primaryColor = "#00915A"              #vert principal : boutons, curseur, liens
+backgroundColor = "#FFFFFF"           #fond de la page
+secondaryBackgroundColor = "#F2F7F4"  #fond des encadrés
+textColor = "#1F2A2E"                 #couleur du texte
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"    #cache le menu technique de Streamlit

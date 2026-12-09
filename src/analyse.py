@@ -3,6 +3,7 @@
 #ce fichier ne peut pas se lancer tout seul mais genre la page de chat (app.py) l'utilise pour son onglet Analyse
 #du coup il lit les fichiers déjà créés aux étapes 2 et 3 dans data/processed/*.json et data/chunks.json
 
+
 import json
 import re
 from collections import Counter
@@ -14,7 +15,7 @@ import plotly.express as px
 DOSSIER_PROCESSED = Path("data/processed")
 FICHIER_CHUNKS = Path("data/chunks.json")
 
-#ici je mets tous les mots trop courants en fr qui ne disent rien du thème genre des mots vides :
+# Mots trop courants en français, qui ne disent rien du thème (« mots vides »)
 MOTS_VIDES = set("""
 alors aussi autre autres avant avec avoir cela celle celles celui cette ceux chaque comme comment
 dans depuis donc dont elle elles encore entre être fait faire leur leurs lors mais même moins
@@ -24,7 +25,7 @@ toutes très vous votre vos ainsi afin article articles peut doit doivent cas lo
 """.split())
 
 
-#1) Mesurer : charger les données dans des tableaux pandas 
+# ---------- 1. Mesurer : charger les données dans des tableaux pandas ----------
 
 def charger_documents():
     """Un tableau avec une ligne par document : nom, format, nombre de caractères."""
@@ -53,27 +54,42 @@ def mots_frequents(textes, nombre=15):
     return pd.DataFrame(compteur.most_common(nombre), columns=["mot", "occurrences"])
 
 
-#2) Visualiser : un graphique par question posée au corpus 
+# ---------- 2. Visualiser : un graphique par question posée au corpus ----------
+
+VERTS = ["#006A4E", "#00915A", "#4CB88A", "#A8DCC1"]   # même palette que l'interface
+
+
+def mise_en_forme(fig):
+    """Même style pour tous les graphiques : fond blanc, police lisible, marges réduites."""
+    fig.update_layout(template="plotly_white", font={"size": 14},
+                      margin={"l": 10, "r": 10, "t": 30, "b": 10}, title=None)
+    return fig
+
 
 def graphique_formats(documents):
     """Camembert : le corpus est-il varié, ou presque tout en PDF ?"""
     repartition = documents["format"].value_counts().reset_index()
     repartition.columns = ["format", "documents"]
-    return px.pie(repartition, names="format", values="documents", hole=0.4,
-                  title="Répartition des 20 documents par format")
+    fig = px.pie(repartition, names="format", values="documents", hole=0.5,
+                 color_discrete_sequence=VERTS)
+    fig.update_traces(textinfo="label+value", textfont_size=15)
+    return mise_en_forme(fig)
 
 
 def graphique_mots(documents):
     """Barres : les mots dominants collent-ils au thème du RGPD ?"""
     mots = mots_frequents(documents["texte"])
     fig = px.bar(mots, x="occurrences", y="mot", orientation="h",
-                 title="Les 15 mots les plus fréquents du corpus")
-    fig.update_layout(yaxis={"categoryorder": "total ascending"})  
-    return fig
+                 color="occurrences", color_continuous_scale=["#A8DCC1", "#006A4E"],
+                 labels={"occurrences": "Nombre d'apparitions", "mot": ""})
+    fig.update_layout(yaxis={"categoryorder": "total ascending"},   # le plus fréquent en haut
+                      coloraxis_showscale=False, height=480)
+    return mise_en_forme(fig)
 
 
 def graphique_tailles(passages):
     """Histogramme : les passages ont-ils une taille régulière, proche de 500 caractères ?"""
-    return px.histogram(passages, x="taille", nbins=30,
-                        title="Taille des passages (en caractères)",
-                        labels={"taille": "Nombre de caractères du passage"})
+    fig = px.histogram(passages, x="taille", nbins=25, color_discrete_sequence=["#00915A"],
+                       labels={"taille": "Nombre de caractères du passage"})
+    fig.update_layout(yaxis_title="Nombre de passages", bargap=0.1)
+    return mise_en_forme(fig)

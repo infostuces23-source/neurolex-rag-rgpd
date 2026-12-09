@@ -1,0 +1,21 @@
+n;fichier;format;source;lien;date_document;theme
+01;01_rgpd_texte_officiel.pdf;PDF;EUR-Lex (Union européenne);https://eur-lex.europa.eu/legal-content/FR/TXT/PDF/?uri=CELEX:32016R0679;2016 (rectifié 2018);Texte de référence
+02;02_cnil_guide_tpe_pme.pdf;PDF;CNIL / Bpifrance;https://www.cnil.fr/sites/default/files/atoms/files/bpi-cnil-rgpd_guide-tpe-pme.pdf;2018;Obligations des entreprises
+03;03_cnil_guide_dpo.pdf;PDF;CNIL;https://www.cnil.fr/sites/cnil/files/atoms/files/guide_pratique_rgpd_-_delegues_a_la_protection_des_donnees.pdf;2021;Responsabilités (DPO)
+04;04_cnil_guide_securite.pdf;PDF;CNIL;https://www.cnil.fr/sites/default/files/2026-05/cnil_guide_securite_personnelle.pdf;2024, mis à jour 2026;Sécurité
+05;05_cnil_guide_durees_conservation.pdf;PDF;CNIL / SIAF;https://www.cnil.fr/sites/cnil/files/atoms/files/guide_durees_de_conservation.pdf;2020;Durée de conservation
+06;06_cnil_guide_sous_traitant.pdf;PDF;CNIL;https://www.cnil.fr/sites/cnil/files/atoms/files/rgpd-guide_sous-traitant-cnil.pdf;2017;Responsabilités (sous-traitant)
+07;07_cepd_lignes_directrices_consentement.pdf;PDF;CEPD (EDPB);https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_202005_consent_fr.pdf;2020;Consentement
+08;08_cnil_rapport_annuel_2025.pdf;PDF;CNIL;https://www.cnil.fr/sites/default/files/2026-05/rapport_annuel_2025.pdf;2026;Violations, sanctions
+09;09_cnil_droits_des_personnes.htm;HTML;CNIL;https://www.cnil.fr/fr/les-droits-des-personnes-sur-leurs-donnees;2023;Droits des personnes
+10;10_cnil_recueillir_consentement.htm;HTML;CNIL;https://www.cnil.fr/fr/les-bases-legales/consentement;2018;Consentement
+11;11_cnil_notifier_violation.htm;HTML;CNIL;https://www.cnil.fr/notifier-une-violation-de-donnees-personnelles;2018;Violations de données
+12;12_cnil_bilan_sanctions_2025.htm;HTML;CNIL;https://www.cnil.fr/fr/bilan-sanctions-2025;2026;Sanctions
+13;13_servicepublic_obligations_rgpd.htm;HTML;Service-public.fr (Entreprendre);https://entreprendre.service-public.gouv.fr/vosdroits/F24270;2024;Obligations et sanctions
+14;14_cnil_bases_legales.htm;HTML;CNIL;https://www.cnil.fr/fr/les-bases-legales/liceite-essentiel-sur-les-bases-legales;2019;Collecte et traitement
+15;15_cnil_information_transparence.htm;HTML;CNIL;https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence;2019;Transparence
+16;16_men_kit_conventionnement_ent.docx;DOCX;Ministère de l'Éducation nationale (Eduscol);https://eduscol.education.fr/document/9710/download;2021;Responsable / sous-traitant
+17;17_men_consignes_rgpd_inscription_ecole.docx;DOCX;Ministère de l'Éducation nationale;https://venissieux2.circo.ac-lyon.fr/spip/IMG/docx/procd_rentree_2021_consignes_dossier_inscription_ecole_vf_sans_annexe_3_et_4_1_men-10-202006-8075.docx;2021;Information, consentement
+18;18_cnil_modele_registre.docx;DOCX (converti depuis RTF);CNIL;https://www.cnil.fr/sites/default/files/atoms/files/registre_rgpd_basique.rtf;2018;Registre des traitements
+19;19_cnil_guide_dev_droits_personnes.txt;TXT (Markdown d'origine);CNIL (GitHub LINCnil);https://github.com/LINCnil/Guide-RGPD-du-developpeur;2021;Droits des personnes
+20;20_cnil_guide_dev_durees_conservation.txt;TXT (Markdown d'origine);CNIL (GitHub LINCnil);https://github.com/LINCnil/Guide-RGPD-du-developpeur;2021;Durée de conservation

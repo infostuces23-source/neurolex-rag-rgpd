@@ -1,0 +1,18 @@
+#les bibliothèques python du projet:
+
+#pour l'installation on utilise la commandes pip install -r requirements.txt
+
+pdfplumber            #étape 2 : lecture des pdf
+beautifulsoup4        #étape 2 : lecture des pages html
+python-docx           #étape 2 : lecture des fichiers word
+sentence-transformers #étape 3 : modele d'embedding multilingual-e5-small utilisé pour transformer les textes en vecteurs
+numpy                 #étape 3 : calcul sur les vecteurs
+chromadb              #étape 4 : base vectorielle
+fastapi               #étape 4 : api rest
+uvicorn               #étape 4 : serveur qui lance l'l'api
+httpx                 #étape 5 : appel à ollama
+streamlit             #étape 6 : interface web
+requests              #étape 6 : appel de l'api depuis l'interface
+pandas                #étape 7 : indicateurs sur le corpus
+plotly                #étape 7 : graphiques
+pytest                #étape 8 : tests automatiques
