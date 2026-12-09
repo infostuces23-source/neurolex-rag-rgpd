@@ -129,4 +129,5 @@ def chat(q: Question):
     reponse = r.json()["message"]["content"]
     if "Je ne sais pas" in reponse:  #pas de réponse dans les documents et donc on n'affiche pas de sources
         passages = [] #on n'affiche pas de sources
+        reponse = "Je ne sais pas d'après les documents."  #on enlève les numéros de fiches inutiles 
     return {"question": q.question, "reponse": reponse, "sources": passages}
